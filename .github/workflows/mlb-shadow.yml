@@ -1,0 +1,29 @@
+name: MLB shadow parity
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '47 * 15-23 12 *'
+
+permissions:
+  contents: read
+concurrency:
+  group: mlb-shadow-parity-v1
+  cancel-in-progress: false
+
+jobs:
+  compare:
+    if: github.repository == 'misterplusev/abet-odds-monitors' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    steps:
+      - name: Check out only the shadow reader
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /scripts/mlb_shadow.py
+      - name: Compare MLB state and append one fenced receipt
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+        run: python3 -I -B scripts/mlb_shadow.py
