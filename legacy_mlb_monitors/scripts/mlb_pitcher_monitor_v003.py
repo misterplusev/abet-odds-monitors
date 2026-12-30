@@ -940,6 +940,9 @@ def main():
                         break
 
             if not all_games:
+                if "--once" in sys.argv[1:]:
+                    log_info("One-shot (--once) cycle complete (no games found); exiting 0")
+                    break
                 log_info(f"No games found, sleeping {DEFAULT_IDLE}s")
                 time.sleep(DEFAULT_IDLE)
                 continue
@@ -1028,6 +1031,9 @@ def main():
                      f"⚠ {part} of {total} partial, ❌ {none_} of {total} TBD")
 
             log_info(f"Next check in {interval}s ({interval // 60}m)")
+            if "--once" in sys.argv[1:]:
+                log_info("One-shot (--once) cycle complete; exiting 0")
+                break
             time.sleep(interval)
 
         except KeyboardInterrupt:
@@ -1047,6 +1053,8 @@ def main():
                 f"Error: {str(e)[:200]}",
                 COLOR_ERROR, footer="Auto-recovery in 60s"
             )
+            if "--once" in sys.argv[1:]:
+                sys.exit(1)
             time.sleep(60)
 
 

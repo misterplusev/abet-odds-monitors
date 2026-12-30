@@ -31,6 +31,7 @@ and the run_daily() call itself.
 
 import json
 import os
+import sys
 import time
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -173,6 +174,11 @@ def main() -> None:
             print(f"[DAILY LEADERS] {msg}", flush=True)
             if HAS_EVENTS:
                 log_error(SOURCE, msg, recoverable=True, notify_discord=True)
+            if "--once" in sys.argv[1:]:
+                sys.exit(1)
+        if "--once" in sys.argv[1:]:
+            print("[DAILY LEADERS] One-shot (--once) cycle complete; exiting 0", flush=True)
+            break
         time.sleep(POLL_SECONDS)
 
 

@@ -489,6 +489,9 @@ def main():
             # Get schedule
             sched = api_get(f"https://statsapi.mlb.com/api/v1/schedule?sportId=1&date={today}&hydrate=probablePitcher")
             if not sched:
+                if "--once" in sys.argv[1:]:
+                    log_info("One-shot (--once) cycle complete (no schedule); exiting 0")
+                    break
                 time.sleep(DEFAULT_IDLE)
                 continue
 
@@ -634,6 +637,9 @@ def main():
                 )
 
             log_info(f"Next check in {next_check}s" + (" (ML)" if db else " (static)"))
+            if "--once" in sys.argv[1:]:
+                log_info("One-shot (--once) cycle complete; exiting 0")
+                break
             time.sleep(next_check)
 
         except KeyboardInterrupt:
@@ -655,6 +661,8 @@ def main():
                 f"Error: {str(e)[:200]}",
                 COLOR_ERROR
             )
+            if "--once" in sys.argv[1:]:
+                sys.exit(1)
             time.sleep(60)
 
 

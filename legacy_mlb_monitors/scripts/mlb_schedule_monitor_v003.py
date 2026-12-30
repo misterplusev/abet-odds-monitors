@@ -638,6 +638,9 @@ def main():
                 log_info(f"Check #{check_count} — waiting for "
                          f"{MORNING_POST_HOUR_ET}:00 AM ET to post schedule")
 
+            if "--once" in sys.argv[1:]:
+                log_info("One-shot (--once) cycle complete; exiting 0")
+                break
             time.sleep(CHECK_INTERVAL)
 
         except KeyboardInterrupt:
@@ -657,6 +660,8 @@ def main():
                 f"Error: {str(e)[:200]}",
                 COLOR_ERROR, footer="Auto-recovery in 60s"
             )
+            if "--once" in sys.argv[1:]:
+                sys.exit(1)
             time.sleep(60)
 
 

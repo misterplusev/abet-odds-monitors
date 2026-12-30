@@ -33,7 +33,11 @@ jobs:
         run: |
           sudo apt-get update && sudo apt-get install -y --no-install-recommends libcairo2 fonts-liberation
           pip install --no-cache-dir -r legacy_mlb_monitors/requirements.txt
-      - name: Run selected monitor (one-shot safe)
+      - name: Syntax check (separate from execution)
+        working-directory: legacy_mlb_monitors
+        run: |
+          python -m py_compile "scripts/${{ inputs.monitor }}"
+      - name: Run selected monitor (strict one-shot exit code)
         working-directory: legacy_mlb_monitors
         env:
           ABET_BASE_DIR: ${{ github.workspace }}/legacy_mlb_monitors
@@ -46,4 +50,4 @@ jobs:
           DISCORD_WEBHOOK_MLB_DAILY_LEADERS: ${{ secrets.DISCORD_WEBHOOK_MLB_DAILY_LEADERS }}
           DISCORD_WEBHOOK_MLB_SYSTEM: ${{ secrets.DISCORD_WEBHOOK_MLB_SYSTEM }}
         run: |
-          python "scripts/${{ inputs.monitor }}" --once || python -c "import py_compile; py_compile.compile('scripts/${{ inputs.monitor }}', doraise=True); print('SYNTAX_OK')"
+          python "scripts/${{ inputs.monitor }}" --once
