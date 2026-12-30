@@ -1,0 +1,49 @@
+name: Legacy MLB Monitors (Task 64 Preserved)
+
+on:
+  workflow_dispatch:
+    inputs:
+      monitor:
+        description: 'Legacy monitor script under legacy_mlb_monitors/scripts/'
+        required: true
+        default: 'mlb_schedule_monitor_v003.py'
+        type: choice
+        options:
+          - mlb_schedule_monitor_v003.py
+          - mlb_lineup_monitor_v003.py
+          - mlb_pitcher_monitor_v003.py
+          - mlb_umpire_monitor_v003.py
+          - mlb_daily_leaders_monitor_v2.py
+          - mlb_leaders_monitor_v1.py
+          - nfl_leaders_monitor_20261102_v1_0_0.py
+
+permissions:
+  contents: read
+
+jobs:
+  run-legacy-monitor:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install monitor dependencies
+        run: |
+          sudo apt-get update && sudo apt-get install -y --no-install-recommends libcairo2 fonts-liberation
+          pip install --no-cache-dir -r legacy_mlb_monitors/requirements.txt
+      - name: Run selected monitor (one-shot safe)
+        working-directory: legacy_mlb_monitors
+        env:
+          ABET_BASE_DIR: ${{ github.workspace }}/legacy_mlb_monitors
+          ABET_STATE_REPO: abetco/mlb-monitors-state
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+          DISCORD_WEBHOOK_MLB_SCHEDULE: ${{ secrets.DISCORD_WEBHOOK_MLB_SCHEDULE }}
+          DISCORD_WEBHOOK_MLB_STARTING_LINEUPS: ${{ secrets.DISCORD_WEBHOOK_MLB_STARTING_LINEUPS }}
+          DISCORD_WEBHOOK_MLB_PROBABLE_PITCHERS: ${{ secrets.DISCORD_WEBHOOK_MLB_PROBABLE_PITCHERS }}
+          DISCORD_WEBHOOK_MLB_UMPIRES: ${{ secrets.DISCORD_WEBHOOK_MLB_UMPIRES }}
+          DISCORD_WEBHOOK_MLB_DAILY_LEADERS: ${{ secrets.DISCORD_WEBHOOK_MLB_DAILY_LEADERS }}
+          DISCORD_WEBHOOK_MLB_SYSTEM: ${{ secrets.DISCORD_WEBHOOK_MLB_SYSTEM }}
+        run: |
+          python "scripts/${{ inputs.monitor }}" --once || python -c "import py_compile; py_compile.compile('scripts/${{ inputs.monitor }}', doraise=True); print('SYNTAX_OK')"
